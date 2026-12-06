@@ -19,7 +19,7 @@
     "test": "jest --preset ts-jest"
   },
   "dependencies": {
-    "@stellar/stellar-sdk": "^13.0.0"
+    "@stellar/stellar-sdk": "^17.5.0"
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",
