@@ -8,7 +8,7 @@ export {
   type SorobanRpcClient,
   type SorobanEventFilter,
   type SorobanEventQuery,
-} from "./client";
+} from "./client.js";
 
 export {
   EscrowStatus,
@@ -39,4 +39,4 @@ export {
   type EscrowEvent,
   type SorobanEventPage,
   type EscrowEventSubscriptionOptions,
-} from "./types";
+} from "./types.js";

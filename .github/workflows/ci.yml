@@ -7,6 +7,40 @@ on:
     branches: [main]
 
 jobs:
+  sdk-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: |
+            sdk/package-lock.json
+            sdk-ts/package-lock.json
+
+      - name: Install SDK dependencies
+        run: |
+          npm install --prefix sdk
+          npm install --prefix sdk-ts
+
+      - name: Build SDKs
+        run: |
+          npm run build --prefix sdk-ts
+
+      - name: Verify exports
+        run: npm run verify:exports --prefix sdk-ts
+
+      - name: Build and check bundle size
+        run: npm run bundle --prefix sdk-ts
+
+      - name: Run SDK tests
+        run: |
+          npm test --prefix sdk
+          npm test --prefix sdk-ts
+
   fmt-build-test:
     runs-on: ubuntu-latest
     steps:

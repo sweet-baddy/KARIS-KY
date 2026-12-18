@@ -29,7 +29,7 @@ import {
   MAX_INVOICE_ID_STRING_LEN,
   MAX_DUST_SWEEP_AMOUNT,
   MAX_FUND_BATCH,
-} from "./types";
+} from "./types.js";
 
 // ---------------------------------------------------------------------------
 // Contract spec (loaded at runtime or bundled)

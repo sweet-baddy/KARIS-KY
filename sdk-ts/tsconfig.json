@@ -1,8 +1,8 @@
 {
   "compilerOptions": {
     "target": "ES2020",
-    "module": "commonjs",
-    "lib": ["ES2020"],
+    "module": "ES2020",
+    "lib": ["ES2020", "DOM"],
     "declaration": true,
     "strict": true,
     "noImplicitAny": true,
@@ -12,10 +12,15 @@
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
+    "moduleResolution": "bundler",
     "outDir": "dist",
     "rootDir": "src",
     "declarationDir": "dist",
-    "sourceMap": true
+    "sourceMap": true,
+    "types": ["vitest/globals"],
+    "useDefineForClassFields": true,
+    "importsNotUsedAsValues": "remove",
+    "verbatimModuleSyntax": true
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist", "examples"]

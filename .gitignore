@@ -35,3 +35,8 @@ pr.md
 
 .env.mainnet
 .env.staging
+# SDK build artifacts
+sdk*/dist/
+sdk*/.bundle-size.json
+sdk*/dist/bundle.js
+sdk*/dist/bundle.min.js
