@@ -1,46 +1,34 @@
 ## Summary
 
-<!-- One paragraph: what this PR does and why. -->
+What does this change do, and why? Reference the driving issue where applicable.
 
-Fixes # <!-- issue number, if applicable -->
+## Commit shape
 
----
+The PR title and every commit subject must follow the conventional-commit grammar
+enforced by the `Commit lint` job:
 
-## Pre-merge checklist
+```
+<type>(<area>)!: <subject>
+```
 
-Before requesting review, confirm each item. Leave unchecked items with a
-brief explanation of why they don't apply.
+- type: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`
+- area (optional scope): `contract` (or the historic `escrow`), `sdk`, `backend`, `frontend`, `repl`, `ci`, `docs`
+- append `!` when the commit changes contract-facing ABI, error codes, event layouts, or the SDK surface
+- subject: imperative, lowercase start, no trailing period, 72 characters or fewer
 
-**CI gates (run locally before opening — see [CONTRIBUTING.md](../CONTRIBUTING.md#4-test-tiers))**
+CHANGELOG.md release sections are generated from these subjects at release time;
+malformed subjects cannot be classified and fail the lint job.
 
-- [ ] `cargo fmt -p karis_ky_escrow -- --check` — zero diff
-- [ ] `cargo clippy -p karis_ky_escrow -- -D warnings` — zero warnings
-- [ ] `cargo clippy -p karis_ky_escrow --all-targets -- -D warnings` — zero warnings
-- [ ] `cargo build` — clean
-- [ ] `cargo test` — all pass
-- [ ] `cargo llvm-cov --features testutils --fail-under-lines 95 --summary-only -p karis_ky_escrow` — ≥ 95%
-- [ ] `cd docs && npm test` — no new failures (pre-existing: 4)
+## Contract surface checklist
 
-**Drift gates (manual — see [CONTRIBUTING.md](../CONTRIBUTING.md#5-drift-gates-a-pr-must-keep-green))**
+- [ ] No new `EscrowError` variants or `#[contractevent]` structs.
+- [ ] New typed error codes appended after the highest code in their range group, and
+      mirrored in `sdk-ts/src/types.ts` (`EscrowErrorCode` + `ESCROW_ERROR_LABELS`) and
+      `docs/generated/error-notes.json`.
+- [ ] Ran `python3 scripts/generate_contract_surface.py` and committed the regenerated
+      `docs/EVENT_SCHEMA.md`, `docs/escrow-error-messages.md`, and
+      `docs/generated/contract-surface.json` (the `Contract surface docs` CI job verifies this).
 
-- [ ] New or changed entrypoints reflected in `README.md` entrypoint table
-- [ ] New or changed `#[contractevent]` structs reflected in `docs/EVENT_SCHEMA.md` (catalog + topic/data layout)
-- [ ] New or changed `EscrowError` codes reflected in `docs/escrow-error-messages.md`
-- [ ] `Cargo.lock` diff is intentional; dependency policy followed (`docs/escrow-dependency-policy.md`)
-- [ ] `SCHEMA_VERSION` bumped if `InvoiceEscrow` layout or any existing `DataKey` shape changed
+## Verification
 
-**Design**
-
-- [ ] ADR added or updated for any significant design decision (`docs/adr/`)
-
----
-
-## Test coverage
-
-<!-- Briefly: which test files were added or changed, and what they cover. -->
-
----
-
-## Notes for reviewers
-
-<!-- Anything a reviewer should pay particular attention to. -->
+How the change was tested (commands run, coverage, manual REPL/backend checks).

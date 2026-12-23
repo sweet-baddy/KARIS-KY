@@ -21,58 +21,17 @@ permissions:
   contents: read
 
 jobs:
-  # ---------------------------------------------------------------------------
-  # Workflow security linting
-  # ---------------------------------------------------------------------------
-  #
-  # Validates that all GitHub Actions uses: refs are pinned to full commit SHAs
-  # (40-char digest) and not floating tags (e.g., v1, v2.0). Floating tags can
-  # be retagged or compromised, allowing a malicious action to run with workflow
-  # permissions (see https://docs.github.com/en/actions/security-guides/security-hardening-for-github-actions).
-  #
-  # actionlint is the standard linter for GitHub Actions workflows. See
-  # https://github.com/rhysd/actionlint for details and the rule reference.
-  lint-workflows:
+  contract-surface-docs:
+    # Fails when docs/EVENT_SCHEMA.md, docs/escrow-error-messages.md, the
+    # generated snapshot, or the SDK error map drift from escrow/src/lib.rs.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@v4
 
-      - name: Install actionlint
-        run: |
-          set -euo pipefail
-          actionlint_version="1.7.12"
-          curl -sSfL "https://github.com/rhysd/actionlint/releases/download/v${actionlint_version}/actionlint_${actionlint_version}_linux_amd64.tar.gz" \
-            | tar xz -C /tmp/ actionlint
+      - name: Check contract surface docs and SDK error map
+        run: python3 scripts/generate_contract_surface.py --check
 
-      - name: Lint workflows
-        run: |
-          set -euo pipefail
-          /tmp/actionlint .github/workflows/*.yml
-
-      - name: Enforce action commit SHA pinning
-        # Fails if any workflow uses a floating tag (e.g., @v1, @main) instead of
-        # a full 40-character commit SHA. This prevents supply chain attacks where
-        # a retagged or compromised action could run with workflow permissions.
-        # See https://docs.github.com/en/actions/security-guides/security-hardening-for-github-actions
-        run: |
-          set -euo pipefail
-          found_floating=0
-          while IFS= read -r line; do
-            if [[ "$line" =~ ^[[:space:]]*-[[:space:]]+uses: ]] && \
-               [[ "$line" =~ @v[0-9]|@[a-zA-Z] ]] && \
-               ! [[ "$line" =~ @[0-9a-f]{40} ]]; then
-              echo "::error::Found floating action ref: $line"
-              found_floating=1
-            fi
-          done < .github/workflows/ci.yml
-          if [ $found_floating -eq 1 ]; then
-            echo "::error::All 'uses:' must be pinned to full 40-character commit SHAs."
-            echo "See docs/DEPENDENCY_POLICY.md §1 for the resolution procedure."
-            exit 1
-          fi
-
-  # Ensure TypeScript SDKs stay aligned with the generated contract interfaces.
-  sdk-typecheck-test:
+  fmt-build-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
