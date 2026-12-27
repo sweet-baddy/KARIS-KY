@@ -8,12 +8,12 @@
     "test:events": "node --test tests/events.test.js"
   },
   "dependencies": {
-    "ajv": "^8.17.1",
+    "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "js-yaml": "^4.1.0"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",
-    "jsdom": "^31.0.1"
+    "jsdom": "^31.3.0"
   }
 }
